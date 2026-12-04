@@ -1,0 +1,6 @@
+@EmployeeMangement_WebApi_HostAddress = http://localhost:5156
+
+GET {{EmployeeMangement_WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
