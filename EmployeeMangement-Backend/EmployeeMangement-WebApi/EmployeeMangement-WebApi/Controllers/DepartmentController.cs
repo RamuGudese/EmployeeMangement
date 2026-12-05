@@ -14,6 +14,11 @@ namespace EmployeeMangement_WebApi.Controllers
             _context = context;
         }
 
-       
+        [HttpGet("getAllDepartments")]
+        public IActionResult getAllDepartments()
+        {
+            var deparments = _context.Department.ToList();
+            return Ok(deparments);
+        }
     }
 }

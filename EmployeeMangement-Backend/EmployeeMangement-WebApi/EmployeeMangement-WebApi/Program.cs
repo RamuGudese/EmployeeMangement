@@ -1,17 +1,37 @@
+using EmployeeMangement_WebApi.Models;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddDbContext<EmployeDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("EcomDbConnection")));
+
+// Add Swagger/OpenAPI
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new()
+    {
+        Title = "Employee Management API",
+        Version = "v1",
+        Description = "API for managing employees, departments, and designations"
+    });
+});
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    // Enable Swagger UI
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Employee Management API v1");
+        c.RoutePrefix = string.Empty; // Set Swagger UI as root page
+    });
 }
 
 app.UseHttpsRedirection();
