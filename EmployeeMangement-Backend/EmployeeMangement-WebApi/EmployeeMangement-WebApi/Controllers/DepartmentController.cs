@@ -20,5 +20,6 @@ namespace EmployeeMangement_WebApi.Controllers
             var deparments = _context.Department.ToList();
             return Ok(deparments);
         }
+
     }
 }
