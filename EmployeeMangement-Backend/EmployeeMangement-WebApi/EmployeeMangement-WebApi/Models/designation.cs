@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EmployeeMangement_WebApi.Models
 {
-    [Table("[dbo].[designation]")]
+    [Table("designation", Schema = "dbo")]
     public class Designation
     {
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]

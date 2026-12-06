@@ -1,10 +1,16 @@
+using EmployeeMangement_WebApi.Models;
+using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddDbContext<EmployeDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("EcomDbConnection")));
+
+// Generate the OpenAPI document used by Scalar.
+builder.Services.AddOpenApi("v1");
 
 var app = builder.Build();
 
@@ -12,6 +18,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.MapScalarApiReference("/", options =>
+    {
+        options.WithTitle("Employee Management API");
+        options.WithOpenApiRoutePattern("/openapi/v1.json");
+    });
 }
 
 app.UseHttpsRedirection();
