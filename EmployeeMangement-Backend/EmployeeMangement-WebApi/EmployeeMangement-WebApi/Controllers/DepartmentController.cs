@@ -21,5 +21,42 @@ namespace EmployeeMangement_WebApi.Controllers
             return Ok(deparments);
         }
 
+        [HttpPost("addDepartment")]
+        public IActionResult addDepartment(Department department)
+        {
+            _context.Department.Add(department);
+            _context.SaveChanges();
+            return Ok(department);
+        }
+
+        [HttpPut("updateDepartment")]
+        public IActionResult updateDepartment(int id, Department department)
+        {
+            var existingDepartment = _context.Department.Find(id);
+            if (existingDepartment == null)
+            {
+                return NotFound();
+            }
+
+            _context.Entry(existingDepartment).CurrentValues.SetValues(department);
+            _context.SaveChanges();
+            return Ok(department);
+        }
+        [HttpDelete("deleteDepartment")]
+         public IActionResult deleteDepartment(int id)
+        {
+            var existingDepartment = _context.Department.Find(id);
+            if (existingDepartment == null)
+            {
+                return NotFound();
+            }
+            _context.Department.Remove(existingDepartment);
+            _context.SaveChanges();
+            return Ok();
+        }
+
+
+
     }
 }
+
