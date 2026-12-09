@@ -1,6 +1,7 @@
 ﻿using EmployeeMangement_WebApi.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeMangement_WebApi.Controllers
 {
@@ -15,22 +16,35 @@ namespace EmployeeMangement_WebApi.Controllers
         }
 
         [HttpGet("getAllDepartments")]
-        public IActionResult getAllDepartments()
+        public async Task<IActionResult> getAllDepartments()
         {
-            var deparments = _context.Department.ToList();
+            var deparments = await _context.Department.ToListAsync();
+
+            if (deparments == null)
+            {
+                return NotFound("No department found");
+            }
             return Ok(deparments);
         }
 
         [HttpPost("addDepartment")]
-        public IActionResult addDepartment(Department department)
+        public async Task<IActionResult> addDepartment(Department department)
         {
+            var existingdepartments = await _context.Department.FindAsync(department);
+
+            if (existingdepartments != null)
+            {
+                return Conflict($"Department '{department.departmentName}' already exists.");
+            }
+
             _context.Department.Add(department);
             _context.SaveChanges();
             return Ok(department);
         }
 
+
         [HttpPut("updateDepartment")]
-        public IActionResult updateDepartment(int id, Department department)
+        public async Task<ActionResult<string>> updateDepartment(int id, Department department)
         {
             var existingDepartment = _context.Department.Find(id);
             if (existingDepartment == null)
@@ -39,11 +53,17 @@ namespace EmployeeMangement_WebApi.Controllers
             }
 
             _context.Entry(existingDepartment).CurrentValues.SetValues(department);
-            _context.SaveChanges();
-            return Ok(department);
+            await _context.SaveChangesAsync();
+            //return CreateMsg(department);
+            return StatusCode(200, $"created the department {department}");
+
+
         }
+
+     
+
         [HttpDelete("deleteDepartment")]
-         public IActionResult deleteDepartment(int id)
+         public  async Task<ActionResult<string>> deleteDepartment(int id)
         {
             var existingDepartment = _context.Department.Find(id);
             if (existingDepartment == null)
@@ -51,8 +71,8 @@ namespace EmployeeMangement_WebApi.Controllers
                 return NotFound();
             }
             _context.Department.Remove(existingDepartment);
-            _context.SaveChanges();
-            return Ok();
+            await _context.SaveChangesAsync();
+            return StatusCode(200,$"Department successfully deleted {existingDepartment}");
         }
 
 
