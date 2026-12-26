@@ -1,5 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace EmployeeMangement_WebApi.Models
 {
@@ -54,8 +56,19 @@ namespace EmployeeMangement_WebApi.Models
 
         public DateTime? modifiedDate { get; set; } = DateTime.Now;
 
+        public string Role { get; set; } = string.Empty;
 
+        [JsonIgnore]
+        public string? Password { get; set; }
+    }
 
+    public class LoginDTO
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+        [Required]
+        public string Password { get; set; } = string.Empty;
 
     }
 }

@@ -102,35 +102,66 @@ namespace EmployeeMangement_WebApi.Controllers
             }
         }
 
-        [HttpPost]
-        [EmployeeValidationFilter]
-        public async Task<IActionResult> Create([FromBody] Employee employee)
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginDTO credentials, CancellationToken cancellationToken)
         {
-            try
+            string email = credentials.Email.Trim();
+            var employee = await _context.Employee
+                .AsNoTracking()
+                .Where(e => e.email == email)
+                .Select(e => new
+                {
+                    e.employeeId,
+                    e.name,
+                    e.email,
+                    e.Role,
+                    e.Password
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (employee is null || !string.Equals(employee.Password, credentials.Password, StringComparison.Ordinal))
+                return Unauthorized(new { message = "Invalid email or password." });
+
+            return Ok(new
             {
-                if (!await _context.Designation.AnyAsync(d => d.designationId == employee.designationId))
-                    return BadRequest("Designation ID does not exist.");
+                employee.employeeId,
+                employee.name,
+                employee.email,
+                employee.Role
+            });
+        }
+
+        [HttpPost] // HTTP post  , this method will create a new  record in the database and it will be called when the client sends a POST request to the API endpoint 
+        [EmployeeValidationFilter]  // this is a validation class which will validate the employee object before it is passed to the create method and if the validation fails it will return a bad request response to the client
+        public async Task<IActionResult> Create([FromBody] Employee employee) //from the body we are getting the Employee Object and and refering or passing argument employees to store the object instance
+
+        //creating create class by retunrning the IactionResult which  must retunr the HTTP response code and the data to the clinent and  it is async method which will be executed in the background and relase the thread and task will complete the task will garenty us will complete in the future 
+        {
+            try  // enableing the exceptions to be handled in the catch block
+            {
+                if (!await _context.Designation.AnyAsync(d => d.designationId == employee.designationId))  // this line will check the any employee is  there in our db or not ,anyAsync will check atleast one matching record exist or not if not will retunr the excetipns  message
+                    return BadRequest("Designation ID does not exist."); // this is the exception message which will be retunred to the client if the designation id does not exist in our db
 
                 bool emailExists = await _context.Employee
-                    .AnyAsync(e => e.email == employee.email);
+                    .AnyAsync(e => e.email == employee.email); // checkes whether the exail exist or not , and .AnyAsyc will check the email exist or not if exist iwilll return ture and else false
 
                 if (emailExists)
-                    return Conflict("An employee with this email already exists.");
+                    return Conflict("An employee with this email already exists."); // if exmaiExists is tre this line tell to the client  , Email have Already exist in our db and we cant add
 
-                employee.employeeId = 0;
-                employee.createdDate = DateTime.Now;
-                employee.modifiedDate = DateTime.Now;
+                employee.employeeId = 0;  // this line will set the employeeId to 0 when creating a new employee, so that the database will generate a new unique ID for the employee
+                employee.createdDate = DateTime.Now;  // this line will set the created date to the current date and time when the employee is created
+                employee.modifiedDate = DateTime.Now; //  this line will set the modified date to the current date and time when the employee is created
 
-                _context.Employee.Add(employee);
-                await _context.SaveChangesAsync();
+                _context.Employee.Add(employee); // this line tell the DbContext which acts like bringe betweeen the application and database, it tell we  new exployee is added to the database and it will be tracked by the DbContext
+                await _context.SaveChangesAsync(); // this line will the change and it will await (relased the thread) until the DbContext saves the changes to the database, and it will return the number of records affected by the operation
 
-                return CreatedAtAction(nameof(GetById), new { id = employee.employeeId }, employee);
-            }
-            catch (DbUpdateException ex)
+                return CreatedAtAction(nameof(GetById), new { id = employee.employeeId }, employee); // this line will return the HTTP response code 201 Created, and it will also include the location of the newly created employee resource in the response headers, and it will also include the employee object in the response body
+            } // closeing  the try block and opening the catch block to handle the exceptions
+            catch (DbUpdateException ex) //  handling  DbUpdate exception in the catch block and it will return the conflict status code 409 and it will also include the exception message in the response body
             {
                 return Conflict($"Unable to create employee. {ex.InnerException?.Message ?? ex.Message}");
             }
-            catch (Exception ex)
+            catch (Exception ex) // handleing  the Excetions if any other exceipton  and retunr the status code500 and showing the Unalbe to create the exmployee and the excetipn message
             {
                 return StatusCode(500, $"Unable to create employee. {ex.Message}");
             }
@@ -205,4 +236,8 @@ namespace EmployeeMangement_WebApi.Controllers
             }
         }
     }
+
+
+
+  
 }
